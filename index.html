@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Alex Chen — Robotics Engineering Design Solutions</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink: #0f0f0e;
+      --ink-muted: #5a5a56;
+      --ink-faint: #9a9a94;
+      --surface: #faf9f6;
+      --surface-2: #f2f1ed;
+      --border: rgba(15,15,14,0.12);
+      --accent: #1a4a3a;
+      --accent-light: #e8f0ec;
+      --serif: 'DM Serif Display', Georgia, serif;
+      --sans: 'DM Sans', system-ui, sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--sans);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 1.7;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(250,249,246,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 18px;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--ink-muted);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* ── HERO ── */
+    .hero {
+      min-height: calc(100vh - 64px);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 80px 48px;
+      gap: 80px;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      right: -80px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 520px;
+      height: 520px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #d4e8dc 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--accent-light);
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 100px;
+      margin-bottom: 28px;
+    }
+    .hero-badge::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(36px, 4vw, 56px);
+      font-weight: 400;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+    }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--ink-muted);
+    }
+    .hero-sub {
+      font-size: 17px;
+      color: var(--ink-muted);
+      max-width: 400px;
+      margin-bottom: 40px;
+      font-weight: 300;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s;
+      border: none;
+      font-family: var(--sans);
+    }
+    .btn-dark {
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .btn-dark:hover { background: #2a2a28; transform: translateY(-1px); }
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-2); }
+
+    /* Hero visual side */
+    .hero-visual {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+    .hero-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 36px;
+      width: 100%;
+      max-width: 360px;
+      box-shadow: 0 2px 40px rgba(0,0,0,0.06);
+    }
+    .hero-card-label {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      margin-bottom: 16px;
+    }
+    .stat-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .stat-box {
+      background: var(--surface);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .stat-num {
+      font-family: var(--serif);
+      font-size: 28px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-label { font-size: 12px; color: var(--ink-muted); }
+    .challenge-badge {
+      background: var(--accent);
+      color: white;
+      border-radius: 10px;
+      padding: 16px;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+    .challenge-badge strong { display: block; font-size: 15px; margin-bottom: 4px; }
+
+    /* ── SECTIONS SHARED ── */
+    section { padding: 80px 48px; border-bottom: 1px solid var(--border); }
+    .section-header {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 40px;
+      margin-bottom: 56px;
+      align-items: start;
+    }
+    .section-tag {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink-faint);
+      padding-top: 6px;
+    }
+    .section-header h2 {
+      font-family: var(--serif);
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+    .section-header p {
+      font-size: 16px;
+      color: var(--ink-muted);
+      max-width: 500px;
+      margin-top: 12px;
+      font-weight: 300;
+    }
+
+    /* ── SERVICES ── */
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .service-item {
+      background: var(--surface);
+      padding: 40px 36px;
+      transition: background 0.2s;
+    }
+    .service-item:hover { background: white; }
+    .service-num {
+      font-family: var(--serif);
+      font-size: 13px;
+      color: var(--ink-faint);
+      margin-bottom: 20px;
+    }
+    .service-item h3 {
+      font-family: var(--serif);
+      font-size: 22px;
+      font-weight: 400;
+      margin-bottom: 12px;
+      letter-spacing: -0.01em;
+    }
+    .service-item p {
+      font-size: 14px;
+      color: var(--ink-muted);
+      line-height: 1.65;
+      font-weight: 300;
+    }
+
+    /* ── PROCESS ── */
+    .process-steps {
+      display: flex;
+      flex-direction: column;
+    }
+    .process-step {
+      display: grid;
+      grid-template-columns: 200px 1fr;
+      gap: 40px;
+      padding: 36px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: start;
+    }
+    .process-step:last-child { border-bottom: none; }
+    .step-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding-top: 4px;
+    }
+    .step-num {
+      font-family: var(--serif);
+      font-size: 13px;
+      color: var(--ink-faint);
+      min-width: 24px;
+    }
+    .step-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .process-step:hover .step-dot { background: var(--accent); }
+    .process-step h3 {
+      font-size: 15px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+    .process-step p {
+      font-size: 14px;
+      color: var(--ink-muted);
+      font-weight: 300;
+      max-width: 560px;
+    }
+
+    /* ── ABOUT ── */
+    .about-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+    .about-text p {
+      font-size: 16px;
+      color: var(--ink-muted);
+      line-height: 1.75;
+      font-weight: 300;
+      margin-bottom: 20px;
+    }
+    .about-text p:last-child { margin-bottom: 0; }
+    .skills-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .skill-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 14px;
+    }
+    .skill-row:last-child { border-bottom: none; }
+    .skill-name { font-weight: 400; }
+    .skill-tag {
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-light);
+      padding: 3px 10px;
+      border-radius: 100px;
+    }
+
+    /* ── CHALLENGE ── */
+    .challenge-section {
+      background: var(--ink);
+      color: var(--surface);
+    }
+    .challenge-section .section-tag { color: rgba(255,255,255,0.3); }
+    .challenge-section .section-header h2 { color: white; }
+    .challenge-section .section-header p { color: rgba(255,255,255,0.5); }
+    .challenge-cards {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .challenge-card {
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      padding: 28px;
+    }
+    .challenge-card-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      background: rgba(255,255,255,0.07);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+    .challenge-card h3 {
+      font-size: 15px;
+      font-weight: 500;
+      color: white;
+      margin-bottom: 10px;
+    }
+    .challenge-card p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.45);
+      line-height: 1.65;
+      font-weight: 300;
+    }
+
+    /* ── CONTACT ── */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      gap: 80px;
+      align-items: start;
+    }
+    .contact-info h2 {
+      font-family: var(--serif);
+      font-size: clamp(28px, 3vw, 40px);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+    .contact-info p {
+      font-size: 16px;
+      color: var(--ink-muted);
+      font-weight: 300;
+      margin-bottom: 36px;
+    }
+    .contact-detail {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .contact-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .contact-row-label {
+      color: var(--ink-faint);
+      min-width: 60px;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+    .contact-row-val { color: var(--ink); }
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .contact-form input,
+    .contact-form textarea,
+    .contact-form select {
+      width: 100%;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 13px 16px;
+      font-size: 14px;
+      font-family: var(--sans);
+      color: var(--ink);
+      outline: none;
+      transition: border-color 0.2s;
+      -webkit-appearance: none;
+    }
+    .contact-form input:focus,
+    .contact-form textarea:focus,
+    .contact-form select:focus { border-color: var(--accent); }
+    .contact-form input::placeholder,
+    .contact-form textarea::placeholder { color: var(--ink-faint); }
+    .contact-form textarea { resize: vertical; min-height: 120px; }
+    .contact-form .btn-dark { width: 100%; justify-content: center; padding: 15px; font-size: 15px; }
+
+    /* ── FOOTER ── */
+    footer {
+      padding: 32px 48px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .footer-logo {
+      font-family: var(--serif);
+      font-size: 15px;
+      color: var(--ink);
+    }
+    .footer-right {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+    }
+    .footer-right a {
+      font-size: 13px;
+      color: var(--ink-faint);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-right a:hover { color: var(--ink); }
+    .footer-copy { font-size: 13px; color: var(--ink-faint); }
+
+    /* ── ANIMATIONS ── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .hero-badge  { animation: fadeUp 0.5s ease both; }
+    .hero h1     { animation: fadeUp 0.5s 0.1s ease both; }
+    .hero-sub    { animation: fadeUp 0.5s 0.2s ease both; }
+    .hero-actions{ animation: fadeUp 0.5s 0.3s ease both; }
+    .hero-visual { animation: fadeUp 0.5s 0.25s ease both; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 860px) {
+      nav { padding: 0 24px; }
+      .hero { grid-template-columns: 1fr; padding: 48px 24px; min-height: auto; gap: 40px; }
+      .hero::before { display: none; }
+      section { padding: 56px 24px; }
+      .section-header { grid-template-columns: 1fr; gap: 16px; }
+      .services-grid { grid-template-columns: 1fr; }
+      .about-grid { grid-template-columns: 1fr; gap: 40px; }
+      .challenge-cards { grid-template-columns: 1fr; }
+      .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+      .process-step { grid-template-columns: 1fr; gap: 12px; }
+      .step-left { display: none; }
+      footer { flex-direction: column; gap: 16px; padding: 24px; }
+      .form-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">Alex Chen</a>
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#process">Process</a></li>
+    <li><a href="#about">About</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <div class="hero-badge">Intrinsic AI Challenge 2026</div>
+    <h1>Robotics engineering<br /><em>design solutions</em></h1>
+    <p class="hero-sub">End-to-end mechanical and systems design for intelligent robotic platforms — from concept to deployment-ready hardware.</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn btn-dark">Get in touch →</a>
+      <a href="#services" class="btn btn-outline">View services</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hero-card">
+      <p class="hero-card-label">At a glance</p>
+      <div class="stat-row">
+        <div class="stat-box">
+          <div class="stat-num">8+</div>
+          <div class="stat-label">Years experience</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">24</div>
+          <div class="stat-label">Projects completed</div>
+        </div>
+      </div>
+      <div class="challenge-badge">
+        <strong>Intrinsic AI Challenge</strong>
+        Competing with novel robotics design solutions for intelligent automation systems.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services">
+  <div class="section-header">
+    <span class="section-tag">Services</span>
+    <div>
+      <h2>What I design<br /><em style="font-style:italic; color: var(--ink-muted);">and deliver</em></h2>
+      <p>Comprehensive robotics engineering solutions across the full design lifecycle.</p>
+    </div>
+  </div>
+  <div class="services-grid">
+    <div class="service-item">
+      <div class="service-num">01</div>
+      <h3>Mechanical design</h3>
+      <p>Structural and kinematic design of robotic systems, joints, actuators, and frames — optimized for performance and manufacturability. Full CAD deliverables with GD&T.</p>
+    </div>
+    <div class="service-item">
+      <div class="service-num">02</div>
+      <h3>Simulation & modelling</h3>
+      <p>Physics-based simulation, kinematic analysis, and digital twin modelling to validate designs before physical builds. Reduces costly prototype iterations.</p>
+    </div>
+    <div class="service-item">
+      <div class="service-num">03</div>
+      <h3>Systems integration</h3>
+      <p>Seamless integration of sensors, controllers, and actuators into cohesive robotic systems. From subsystem interfacing to full robot architecture.</p>
+    </div>
+    <div class="service-item">
+      <div class="service-num">04</div>
+      <h3>Prototyping support</h3>
+      <p>Hands-on support from detailed drawings to prototype oversight — guiding your design from files to functioning hardware ready for real-world testing.</p>
+    </div>
+  </div>
+</section>
+
+<!-- PROCESS -->
+<section id="process">
+  <div class="section-header">
+    <span class="section-tag">Process</span>
+    <div>
+      <h2>How we work<br /><em style="font-style:italic; color: var(--ink-muted);">together</em></h2>
+      <p>A structured, transparent process designed to deliver precision results on time.</p>
+    </div>
+  </div>
+  <div class="process-steps">
+    <div class="process-step">
+      <div class="step-left">
+        <span class="step-num">01</span>
+        <div class="step-dot"></div>
+      </div>
+      <div>
+        <h3>Discovery call</h3>
+        <p>We align on project scope, technical requirements, timelines, and constraints before any work begins. Clear brief, clear expectations.</p>
+      </div>
+    </div>
+    <div class="process-step">
+      <div class="step-left">
+        <span class="step-num">02</span>
+        <div class="step-dot"></div>
+      </div>
+      <div>
+        <h3>Design & simulation</h3>
+        <p>Concept development, CAD modelling, and simulation runs with structured iteration loops to arrive at a validated, optimized design.</p>
+      </div>
+    </div>
+    <div class="process-step">
+      <div class="step-left">
+        <span class="step-num">03</span>
+        <div class="step-dot"></div>
+      </div>
+      <div>
+        <h3>Review & refinement</h3>
+        <p>Formal design reviews, feedback integration, and thorough documentation. Everything is handed over clearly — no ambiguity, no loose ends.</p>
+      </div>
+    </div>
+    <div class="process-step">
+      <div class="step-left">
+        <span class="step-num">04</span>
+        <div class="step-dot"></div>
+      </div>
+      <div>
+        <h3>Build & deployment support</h3>
+        <p>Optional hands-on support during prototyping and systems integration to ensure the design performs exactly as intended in the real world.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-header">
+    <span class="section-tag">About</span>
+    <h2>Engineering<br /><em style="font-style:italic; color: var(--ink-muted);">with purpose</em></h2>
+  </div>
+  <div class="about-grid">
+    <div class="about-text">
+      <p>I'm a robotics engineer with over 8 years of experience designing complex mechanical systems for industrial automation, research platforms, and intelligent machines. I bridge the gap between concept and working hardware — with rigorous attention to simulation, manufacturability, and real-world constraints.</p>
+      <p>Participating in the Intrinsic AI Challenge is an opportunity to push the boundaries of what robotic systems can do when intelligent software meets precision mechanical design. My work focuses on building systems that are not just functional, but elegant — reliable under load, adaptable by design, and ready for deployment.</p>
+      <p>Based in Malaysia, available for remote and on-site engagements globally.</p>
+    </div>
+    <div class="skills-list">
+      <div class="skill-row">
+        <span class="skill-name">CAD / Mechanical design</span>
+        <span class="skill-tag">Core</span>
+      </div>
+      <div class="skill-row">
+        <span class="skill-name">Kinematic & dynamic simulation</span>
+        <span class="skill-tag">Core</span>
+      </div>
+      <div class="skill-row">
+        <span class="skill-name">Systems integration</span>
+        <span class="skill-tag">Core</span>
+      </div>
+      <div class="skill-row">
+        <span class="skill-name">ROS / ROS2</span>
+        <span class="skill-tag">Tools</span>
+      </div>
+      <div class="skill-row">
+        <span class="skill-name">Gazebo / MATLAB / Simulink</span>
+        <span class="skill-tag">Tools</span>
+      </div>
+      <div class="skill-row">
+        <span class="skill-name">Prototype & manufacturing support</span>
+        <span class="skill-tag">Delivery</span>
+      </div>
+      <div class="skill-row">
+        <span class="skill-name">Intrinsic Flowstate SDK</span>
+        <span class="skill-tag">Challenge</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CHALLENGE SECTION -->
+<section id="challenge" class="challenge-section">
+  <div class="section-header">
+    <span class="section-tag">Intrinsic AI Challenge</span>
+    <div>
+      <h2>Why I'm competing</h2>
+      <p>Building the next generation of intelligent robotic systems at the intersection of mechanical precision and AI-driven control.</p>
+    </div>
+  </div>
+  <div class="challenge-cards">
+    <div class="challenge-card">
+      <div class="challenge-card-icon">⚙</div>
+      <h3>AI-native robot design</h3>
+      <p>Designing mechanical systems from the ground up to take advantage of Intrinsic's software layer — tighter tolerances, smarter kinematics, built for adaptation.</p>
+    </div>
+    <div class="challenge-card">
+      <div class="challenge-card-icon">◎</div>
+      <h3>Real-world performance</h3>
+      <p>Simulation-validated designs that hold up on the shop floor. Every design decision is justified by load, cycle time, and operational reliability data.</p>
+    </div>
+    <div class="challenge-card">
+      <div class="challenge-card-icon">↗</div>
+      <h3>Scalable solutions</h3>
+      <p>Modular architecture that scales from single-arm prototypes to full workcell deployments — designed to grow with the problem.</p>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="contact-info">
+      <h2>Let's build something remarkable</h2>
+      <p>Have a project in mind or want to collaborate on the Intrinsic AI Challenge? I'd love to hear from you.</p>
+      <div class="contact-detail">
+        <div class="contact-row">
+          <span class="contact-row-label">Email</span>
+          <span class="contact-row-val">alex.chen@example.com</span>
+        </div>
+        <div class="contact-row">
+          <span class="contact-row-label">Based</span>
+          <span class="contact-row-val">Selangor, Malaysia</span>
+        </div>
+        <div class="contact-row">
+          <span class="contact-row-label">Available</span>
+          <span class="contact-row-val">Remote & on-site globally</span>
+        </div>
+        <div class="contact-row">
+          <span class="contact-row-label">Response</span>
+          <span class="contact-row-val">Within 24 hours</span>
+        </div>
+      </div>
+    </div>
+    <form class="contact-form" onsubmit="handleSubmit(event)">
+      <div class="form-row">
+        <input type="text" placeholder="Your name" required />
+        <input type="email" placeholder="Email address" required />
+      </div>
+      <input type="text" placeholder="Company / organisation (optional)" />
+      <select>
+        <option value="" disabled selected>Project type</option>
+        <option>Mechanical design</option>
+        <option>Simulation & modelling</option>
+        <option>Systems integration</option>
+        <option>Prototyping support</option>
+        <option>Intrinsic AI Challenge collaboration</option>
+        <option>Other</option>
+      </select>
+      <textarea placeholder="Tell me about your project — scope, timeline, and what you're trying to achieve..."></textarea>
+      <button type="submit" class="btn btn-dark">Send message →</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">Alex Chen</div>
+  <div class="footer-right">
+    <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+    <a href="mailto:alex.chen@example.com">Email</a>
+    <span class="footer-copy">© 2026</span>
+  </div>
+</footer>
+
+<script>
+  function handleSubmit(e) {
+    e.preventDefault();
+    const btn = e.target.querySelector('button[type="submit"]');
+    btn.textContent = 'Message sent ✓';
+    btn.style.background = '#1a4a3a';
+    btn.disabled = true;
+    setTimeout(() => {
+      btn.textContent = 'Send message →';
+      btn.style.background = '';
+      btn.disabled = false;
+      e.target.reset();
+    }, 3000);
+  }
+
+  // Subtle scroll fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.style.opacity = '1';
+        entry.target.style.transform = 'translateY(0)';
+      }
+    });
+  }, { threshold: 0.1 });
+
+  document.querySelectorAll('.service-item, .process-step, .challenge-card, .skill-row').forEach(el => {
+    el.style.opacity = '0';
+    el.style.transform = 'translateY(16px)';
+    el.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+    observer.observe(el);
+  });
+</script>
+
+</body>
+</html>
